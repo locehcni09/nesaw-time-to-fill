@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Time to Fill?</title>
+
+<style>
+:root{
+    --violet:#7C3AED;
+    --red:#EF4444;
+    --brown:#8B5E3C;
+    --light:#FFF8F5;
+}
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+    font-family:Segoe UI, sans-serif;
+    background:linear-gradient(135deg,var(--violet),var(--red));
+    min-height:100vh;
+    padding:25px;
+}
+
+.container{
+    max-width:1000px;
+    margin:auto;
+}
+
+.header{
+    text-align:center;
+    color:white;
+    margin-bottom:30px;
+}
+
+.header h1{
+    font-size:3rem;
+}
+
+.header p{
+    margin-top:10px;
+    opacity:0.9;
+}
+
+.panel{
+    background:white;
+    border-radius:25px;
+    padding:25px;
+    box-shadow:0 10px 30px rgba(0,0,0,0.2);
+}
+
+.grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+    gap:15px;
+}
+
+.field{
+    display:flex;
+    flex-direction:column;
+}
+
+label{
+    margin-bottom:6px;
+    font-weight:600;
+}
+
+select{
+    padding:12px;
+    border-radius:12px;
+    border:none;
+    background:#f3f3f3;
+    font-size:1rem;
+}
+
+button{
+    margin-top:20px;
+    width:100%;
+    padding:15px;
+    border:none;
+    border-radius:15px;
+    background:var(--violet);
+    color:white;
+    font-size:1.1rem;
+    cursor:pointer;
+    transition:.3s;
+}
+
+button:hover{
+    transform:translateY(-2px);
+    background:#6226cf;
+}
+
+.results{
+    margin-top:30px;
+    display:grid;
+    gap:15px;
+}
+
+.card{
+    background:var(--light);
+    border-left:8px solid var(--brown);
+    padding:20px;
+    border-radius:18px;
+    transition:.3s;
+}
+
+.card:hover{
+    transform:translateY(-3px);
+}
+
+.card h3{
+    color:var(--violet);
+    margin-bottom:10px;
+}
+
+.meta{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+    margin-top:12px;
+}
+
+.tag{
+    background:var(--red);
+    color:white;
+    padding:5px 10px;
+    border-radius:999px;
+    font-size:0.8rem;
+}
+
+.empty{
+    text-align:center;
+    padding:25px;
+    background:white;
+    border-radius:15px;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+
+<div class="header">
+<h1>🎲 Time to Fill?</h1>
+<p>Keine Ahnung was tun? Finde Aktivitäten für dich und deine Freunde.</p>
+</div>
+
+<div class="panel">
+
+<div class="grid">
+
+<div class="field">
+<label>Interesse</label>
+<select id="interest">
+<option value="outdoor">🌳 Outdoor</option>
+<option value="creative">🎨 Kreativ</option>
+<option value="sport">⚽ Sport</option>
+<option value="gaming">🎮 Gaming</option>
+<option value="social">🧑‍🤝‍🧑 Social</option>
+<option value="adventure">🧭 Abenteuer</option>
+<option value="relax">😌 Entspannung</option>
+<option value="music">🎵 Musik</option>
+<option value="learning">🧠 Lernen</option>
+</select>
+</div>
+
+<div class="field">
+<label>Personen</label>
+<select id="people">
+<option value="solo">👤 Alleine</option>
+<option value="small">👥 2–3 Personen</option>
+<option value="medium">👨‍👩‍👧‍👦 4–6 Personen</option>
+<option value="large">🏕️ 7–15 Personen</option>
+<option value="huge">🎉 15+ Personen</option>
+</select>
+</div>
+
+<div class="field">
+<label>Zeit</label>
+<select id="time">
+<option value="short">15–30 Min</option>
+<option value="medium">30–60 Min</option>
+<option value="long">1–3 Stunden</option>
+<option value="halfday">Halber Tag</option>
+<option value="day">Ganzer Tag</option>
+</select>
+</div>
+
+<div class="field">
+<label>Budget</label>
+<select id="budget">
+<option value="0">Kostenlos</option>
+<option value="10">Unter 10 CHF</option>
+<option value="25">Unter 25 CHF</option>
+<option value="999">Egal</option>
+</select>
+</div>
+
+</div>
+
+<button onclick="findActivities()">
+✨ Aktivitäten finden
+</button>
+
+<div id="results" class="results"></div>
+
+</div>
+
+</div>
+
+<script>
+
+const activities = [
+
+{
+title:"📸 Foto-Challenge",
+interest:"outdoor",
+people:["solo","small","medium"],
+time:["short","medium"],
+budget:0,
+description:"Fotografiere 10 ungewöhnliche Dinge in deiner Umgebung."
+},
+
+{
+title:"🚶 Zufalls-Spaziergang",
+interest:"adventure",
+people:["solo","small"],
+time:["medium","long"],
+budget:0,
+description:"An jeder Kreuzung entscheidet eine Münze die Richtung."
+},
+
+{
+title:"🎨 Meme Battle",
+interest:"creative",
+people:["small","medium"],
+time:["short"],
+budget:0,
+description:"Wer erstellt das lustigste Meme?"
+},
+
+{
+title:"⚽ Park-Challenge",
+interest:"sport",
+people:["medium","large"],
+time:["medium","long"],
+budget:0,
+description:"Erfindet verschiedene sportliche Challenges."
+},
+
+{
+title:"🎮 Gaming Turnier",
+interest:"gaming",
+people:["small","medium","large"],
+time:["long","day"],
+budget:0,
+description:"Veranstaltet ein Turnier mit eurem Lieblingsspiel."
+},
+
+{
+title:"🧩 Gruppenquiz",
+interest:"social",
+people:["medium","large"],
+time:["short","medium"],
+budget:0,
+description:"Erstellt Quizfragen und tretet gegeneinander an."
+},
+
+{
+title:"🌅 Sonnenuntergang-Spot finden",
+interest:"relax",
+people:["solo","small","medium"],
+time:["long"],
+budget:0,
+description:"Sucht den schönsten Aussichtspunkt."
+},
+
+{
+title:"🎵 Playlist Battle",
+interest:"music",
+people:["small","medium"],
+time:["short"],
+budget:0,
+description:"Jeder präsentiert seinen besten Song."
+},
+
+{
+title:"🧠 Wikipedia Challenge",
+interest:"learning",
+people:["solo","small"],
+time:["short","medium"],
+budget:0,
+description:"Lernt zufällige spannende Fakten."
+},
+
+{
+title:"🏃 Mini Olympiade",
+interest:"sport",
+people:["large","huge"],
+time:["long","halfday"],
+budget:0,
+description:"Verschiedene Team-Challenges im Freien."
+},
+
+{
+title:"🐺 Werwolf",
+interest:"social",
+people:["large","huge"],
+time:["medium","long"],
+budget:0,
+description:"Der Klassiker für grosse Gruppen."
+},
+
+{
+title:"🗺️ Stadtrallye",
+interest:"adventure",
+people:["medium","large","huge"],
+time:["halfday","day"],
+budget:0,
+description:"Erkundet eure Stadt mit Aufgaben."
+},
+
+{
+title:"🎬 Filmabend mit Bewertungssystem",
+interest:"relax",
+people:["small","medium","large"],
+time:["long"],
+budget:10,
+description:"Jeder bewertet den Film nach lustigen Kategorien."
+},
+
+{
+title:"🎸 Jam Session",
+interest:"music",
+people:["small","medium"],
+time:["medium","long"],
+budget:0,
+description:"Musik machen oder Beats erstellen."
+},
+
+{
+title:"📖 Buchladen Challenge",
+interest:"learning",
+people:["small"],
+time:["medium"],
+budget:10,
+description:"Findet die verrücktesten Buchtitel."
+},
+
+{
+title:"🎭 Impro-Theater",
+interest:"creative",
+people:["medium","large"],
+time:["medium"],
+budget:0,
+description:"Spontane lustige Szenen spielen."
+}
+
+];
+
+function findActivities(){
+
+const interest = document.getElementById("interest").value;
+const people = document.getElementById("people").value;
+const time = document.getElementById("time").value;
+const budget = Number(document.getElementById("budget").value);
+
+const matches = activities.filter(activity =>
+
+activity.interest === interest &&
+activity.people.includes(people) &&
+activity.time.includes(time) &&
+activity.budget <= budget
+
+);
+
+const results = document.getElementById("results");
+results.innerHTML = "";
+
+if(matches.length === 0){
+
+results.innerHTML = `
+<div class="empty">
+<h3>😕 Keine perfekte Übereinstimmung gefunden</h3>
+<p>Versuche eine andere Zeit, Gruppengrösse oder ein höheres Budget.</p>
+</div>
+`;
+
+return;
+}
+
+matches
+.sort(() => Math.random() - 0.5)
+.slice(0,5)
+.forEach(activity => {
+
+results.innerHTML += `
+<div class="card">
+<h3>${activity.title}</h3>
+<p>${activity.description}</p>
+
+<div class="meta">
+<span class="tag">💰 ${activity.budget} CHF</span>
+</div>
+</div>
+`;
+
+});
+}
+
+</script>
+
+</body>
+</html>
